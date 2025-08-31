@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Rock Paper Scissors Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #acb6e5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .game-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 700px; /* Increased max-width */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: center; /* Changed from space-between */
+            align-items: center; /* Changed from flex-start */
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin: 0;
+        }
+
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .choice {
+            background-color: #f0f0f0;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .choice:hover {
+            background-color: #4CAF50;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .results {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .result-box {
+            text-align: center;
+        }
+
+        .result-box img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+        }
+
+        .result, .computer-choice, .score-board, .round-notification, .round-winner, .congrats-message {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #444;
+            text-align: center;
+        }
+
+        .score-board span {
+            color: #007bff;
+        }
+
+        .reset-button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .reset-button:hover {
+            background-color: #c82333;
+        }
+
+        .round-notification {
+        }
+
+        .round-winner {
+        }
+
+        .congrats-message {
+            font-size: 24px;
+            position: relative; /* For positioning the gold image */
+            padding-bottom: 40px; /* Make space for the gold image */
+        }
+
+        .gold-image {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px; /* Adjust size as needed */
+            height: 30px; /* Adjust size as needed */
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>Rock Paper Scissors</h1>
+        </div>
+
+        <div class="choices">
+            <button class="choice" onclick="playGame('stone')">🪨 Stone</button>
+            <button class="choice" onclick="playGame('paper')">📄 Paper</button>
+            <button class="choice" onclick="playGame('scissors')">✂️ Scissors</button>
+        </div>
+
+        <div class="results">
+            <div class="result-box">
+                <h3>You</h3>
+                <img id="player-img" src="" alt="Your choice" />
+            </div>
+            <div class="result-box">
+                <h3>Computer</h3>
+                <img id="computer-img" src="" alt="Computer choice" />
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <div class="score-board">
+            Score: You <span id="player-score">0</span> - Computer <span id="computer-score">0</span>
+        </div>
+        <div class="round-notification" id="round-notification"></div>
+        <div class="round-winner" id="round-winner"></div>
+        <div class="congrats-message" id="congrats-message"></div>
+        <button class="reset-button" onclick="resetGame()">Reset Game</button>
+    </div>
+
+    <script>
+        let playerScore = 0;
+        let computerScore = 0;
+        let roundNumber = 1;
+        const winningScore = 10;
+
+        const playerImg = document.getElementById("player-img");
+        const computerImg = document.getElementById("computer-img");
+        const resultDisplay = document.getElementById("result");
+        const playerScoreDisplay = document.getElementById("player-score");
+        const computerScoreDisplay = document.getElementById("computer-score");
+        const roundNotificationDisplay = document.getElementById("round-notification");
+        const roundWinnerDisplay = document.getElementById("round-winner");
+        const congratsMessageDisplay = document.getElementById("congrats-message");
+
+        const images = {
+            stone: "stone.jpg",
+            paper: "paper.jpg",
+            scissors: "scissors.jpg"
+        };
+
+        function playGame(playerChoice) {
+            if (playerScore >= winningScore || computerScore >= winningScore) {
+                return; // Game over
+            }
+
+            const choices = ["stone", "paper", "scissors"];
+            const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+
+            // Display the images
+            playerImg.src = images[playerChoice];
+            computerImg.src = images[computerChoice];
+
+            let resultText;
+            let winner = "";
+            if (playerChoice === computerChoice) {
+                resultText = "It's a tie!";
+            } else if (
+                (playerChoice === "stone" && computerChoice === "scissors") ||
+                (playerChoice === "paper" && computerChoice === "stone") ||
+                (playerChoice === "scissors" && computerChoice === "paper")
+            ) {
+                resultText = "🎉 You win!";
+                playerScore++;
+            } else {
+                resultText = "💻 Computer wins!";
+                computerScore++;
+            }
+
+            resultDisplay.textContent = resultText;
+            updateScore();
+
+            if (playerScore === winningScore) {
+                const roundWinner = "You";
+                roundNotificationDisplay.textContent = `Round ${roundNumber} is done!`;
+                displayCongrats("You");
+                roundNumber++;
+            } else if (computerScore === winningScore) {
+                const roundWinner = "Computer";
+                roundNotificationDisplay.textContent = `Round ${roundNumber} is done!`;
+                displayCongrats("Computer");
+                roundNumber++;
+            }
+        }
+
+        function updateScore() {
+            playerScoreDisplay.textContent = playerScore;
+            computerScoreDisplay.textContent = computerScore;
+        }
+
+        function displayCongrats(winner) {
+            congratsMessageDisplay.innerHTML = ""; // Clear previous content
+            let message = "";
+            if (winner === "You") {
+                message = "Congratulations! You reached 10 points, you crup!";
+            }
+            // Removed the condition for the computer winning message
+
+            congratsMessageDisplay.textContent = message;
+
+            if (winner === "You") {
+                const goldImage = document.createElement("img");
+                goldImage.src = "gold_star.png"; // Replace with the actual path to your gold image
+                goldImage.alt = "Gold Star";
+                goldImage.classList.add("gold-image");
+                congratsMessageDisplay.appendChild(goldImage);
+            }
+        }
+
+        function resetGame() {
+            playerScore = 0;
+            computerScore = 0;
+            roundNumber = 1;
+            updateScore();
+            resultDisplay.textContent = "";
+            playerImg.src = "";
+            computerImg.src = "";
+            roundNotificationDisplay.textContent = "";
+            roundWinnerDisplay.textContent = "";
+            congratsMessageDisplay.textContent = "";
+        }
+    </script>
+</body>
+</html>
